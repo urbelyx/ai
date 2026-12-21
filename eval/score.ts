@@ -4,12 +4,12 @@
 // 2) node dist/eval.js eval/requests.jsonl eval/answers.jsonl          (нужны AI_URL, AI_KEY, AI_MODEL)
 // 3) node --experimental-strip-types eval/score.ts score ../server eval/answers.jsonl
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const [mode, server, answersFile] = process.argv.slice(2);
 const here = dirname(fileURLToPath(import.meta.url));
-const S = (p: string) => join(server!, 'src/modules', p);
+const S = (p: string) => resolve(server!, 'src/modules', p);
 const { handle } = await import(S('channel/service/engine.ts'));
 const { emptyState } = await import(S('channel/service/types.ts'));
 const { fakePorts } = await import(S('channel/tests/fake-ports.ts'));
