@@ -3,6 +3,7 @@
 // 1) node --experimental-strip-types eval/score.ts prepare ../server  → eval/requests.jsonl (текст уже обезличен фильтром ядра)
 // 2) node dist/eval.js eval/requests.jsonl eval/answers.jsonl          (нужны AI_URL, AI_KEY, AI_MODEL)
 // 3) node --experimental-strip-types eval/score.ts score ../server eval/answers.jsonl
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
