@@ -32,7 +32,7 @@ export function readAiConfig(env: NodeJS.ProcessEnv = process.env): Pick<Config,
   if (!/^https:\/\//.test(aiUrl) && !/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\//.test(`${aiUrl}/`)) throw new Error('AI_URL: только https');
   return {
     aiUrl, aiKey: need(env, 'AI_KEY'), model: need(env, 'AI_MODEL'),
-    timeoutMs: int(env, 'AI_TIMEOUT_MS', 11_000, 1000, 60_000), jsonMode: (env.AI_JSON_MODE ?? '1') !== '0',
+    timeoutMs: int(env, 'AI_TIMEOUT_MS', 19_000, 1000, 60_000), jsonMode: (env.AI_JSON_MODE ?? '1') !== '0',
   };
 }
 
