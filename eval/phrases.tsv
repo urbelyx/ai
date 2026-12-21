@@ -1,0 +1,178 @@
+# Проверочный набор: первое сообщение жителя в новом диалоге. Все тексты выдуманы. Составлен 21.12.2026 ДО прогона ИИ и не подгонялся.
+# Столбцы: текст	ожидание (problem|question|status|human|thanks|other)	код (вид неисправности для problem, тема справки для question, иначе -)
+течёт батарея в комнате	problem	pipe_leak
+у нас батарея булькает и шипит	problem	-
+Выдуманная 15 кв 7, течёт батарея в комнате	problem	pipe_leak
+выдуманная 15 у нас течет стояк в ванной	problem	pipe_leak
+Примерный 11 кв 3 нет горячей воды второй день	problem	no_hot_water
+нет горячей воды	problem	no_hot_water
+НЕТ ГОРЯЧЕЙ ВОДЫ!!!	problem	no_hot_water
+горячую опять отрубили	problem	no_hot_water
+гор вода не идёт уже 3 дня	problem	no_hot_water
+из горячего крана течёт холодная	problem	no_hot_water
+нет воды вообще никакой	problem	no_water
+воды нет с утра	problem	no_water
+кран сухой, воды нет	problem	no_water
+net vody s utra	problem	no_water
+холодной воды нет	problem	no_water
+батареи холодные	problem	no_heating
+в квартире очень холодно батареи ледяные	problem	no_heating
+отопления нет	problem	no_heating
+дубак дома, батареи еле тёплые	problem	weak_heating
+батареи чуть тёплые, плохо греют	problem	weak_heating
+батарея в спальне греет только сверху	problem	weak_heating
+света нет в квартире	problem	no_electricity
+свет пропал во всём доме	problem	no_electricity
+вырубило свет у всего подъезда	problem	no_electricity
+выбило автомат и не включается	problem	no_electricity
+у нас электричества нет с ночи	problem	no_electricity
+розетка искрит на кухне	problem	electrical_fault
+из щитка дым и треск	problem	electrical_fault
+проводка в коридоре оплавилась	problem	electrical_fault
+бьёт током от выключателя	problem	electrical_fault
+запах газа в подъезде	problem	gas
+пахнет газом на кухне	problem	gas
+в подъезде воняет газом сильно	problem	gas
+утечка газа кажется	problem	gas
+в подъезде на 3 этаже не горит лампочка	problem	stairway_light
+темно в подъезде	problem	stairway_light
+на лестнице света нет	problem	stairway_light
+перегорела лампочка на площадке	problem	stairway_light
+лифт не работает	problem	lift_failure
+застряли в лифте	problem	lift_failure
+лифт встал между этажами	problem	lift_failure
+лифт стоит третий день	problem	lift_failure
+унитаз забился, вода не уходит	problem	sewer_blockage
+засор канализации, всё воняет	problem	sewer_blockage
+в подвале канализация течёт	problem	sewer_blockage
+из ванны не уходит вода	problem	sewer_blockage
+раковина на кухне засорилась	problem	sewer_blockage
+каналюга опять полезла в подвале	problem	sewer_blockage
+с потолка капает	problem	roof_leak
+крыша течёт, всё мокрое	problem	roof_leak
+нас заливают соседи сверху	problem	roof_leak
+топят сверху!!! вода по стене	problem	roof_leak
+после дождя потолок мокрый на 5 этаже	problem	roof_leak
+дверь в подъезд не закрывается	problem	intercom_door
+дверь подъезда сломана настежь	problem	intercom_door
+магнитный замок на двери подъезда не работает	problem	intercom_door
+мусоропровод забит	problem	garbage_chute
+мусоропровод воняет на весь подъезд	problem	garbage_chute
+трубу прорвало в подвале	problem	pipe_leak
+кран на кухне течёт, не закрывается	problem	pipe_leak
+под раковиной лужа, капает с трубы	problem	pipe_leak
+прорыв горячей воды, пар везде	problem	pipe_leak
+в подвале вода стоит по колено	problem	-
+счетчик на воду течет	problem	pipe_leak
+полотенцесушитель подтекает	problem	pipe_leak
+радиатор протекает	problem	pipe_leak
+шланг от смесителя лопнул, хлещет	problem	pipe_leak
+вода хлещет с потолка на проводку	problem	roof_leak
+на улице сосульки огромные висят над подъездом	problem	-
+в подъезде окно разбито	problem	-
+крыльцо разваливается	problem	-
+во дворе яма, машины ломаются	problem	-
+в подвале крысы	problem	-
+у соседей собака лает всю ночь	other	-
+в подъезде воняет	problem	-
+стены в плесени в углу	problem	-
+трубы гудят ночью	problem	-
+не работает домофон в квартире	question	intercom
+трубка домофона не звонит	question	intercom
+ключ от домофона потеряла, где сделать	question	intercom
+когда дадут отопление?	question	heating_season
+когда включат отопление	question	heating_season
+почему не топят уже октябрь?	question	heating_season
+до скольки не будет воды	question	water_outage
+когда дадут воду?	question	water_outage
+почему отключили горячую воду	question	water_outage
+как передать показания счетчиков	question	meter_readings
+куда сдавать показания	question	meter_readings
+пришла большая квитанция, почему такая сумма	question	billing
+как оплатить коммуналку	question	billing
+какой у меня долг	question	billing
+нужна справка о составе семьи	question	documents
+где взять выписку	question	documents
+как поменять счетчик воды	question	meter_replace
+поверка счетчика когда	question	meter_replace
+перерасчёт за воду как сделать	question	recalculation
+куда звонить если авария	question	emergency_phones
+телефон аварийки	question	emergency_phones
+номер аварийной службы дайте	question	emergency_phones
+какой телефон нашего жэу	question	jeu_contacts
+во сколько вы работаете	question	office_hours
+график работы ИРКЦ	question	office_hours
+мусор когда вывезут, контейнеры полные	question	garbage
+диван старый куда выкинуть	question	garbage
+капремонт когда у нас будет	question	capremont
+пришёл какой-то контролёр, это от вас?	question	inspector
+что умеет бот	question	bot_help
+как оставить заявку	question	bot_help
+а батареи то когда включат вообще	question	heating_season
+скажите пожалуйста с какого числа отопление	question	heating_season
+воду горячую когда вернут?	question	water_outage
+где мастер? вчера оставляла заявку	status	-
+что с моей заявкой	status	-
+когда придут чинить? уже неделю жду	status	-
+ну и где ваши люди уже третий день	status	-
+заявку подавала никто не пришёл	status	-
+никто так и не пришёл по заявке	status	-
+позовите оператора	human	-
+хочу поговорить с живым человеком	human	-
+соедините с диспетчером	human	-
+дайте человека а не бота	human	-
+спасибо	thanks	-
+спасибо большое, всё сделали	thanks	-
+благодарю за быструю работу	thanks	-
+ок спс	thanks	-
+вода уже есть, спасибо	thanks	-
+всё починили	thanks	-
+привет	other	-
+??	other	-
+тест	other	-
+кто-нибудь тут есть	other	-
+алло	other	-
+здравствуйте, у нас течёт труба под ванной	problem	pipe_leak
+Здравствуйте! Примерный 11, кв 3. Нет света уже 2 часа, когда дадут?	problem	no_electricity
+добрый день, батарея холодная, а сосед говорит у них тепло	problem	no_heating
+доброе утро. в подъезде лампочки не горят второй этаж	problem	stairway_light
+Выдуманная 15 3 подъезд лифт не едет	problem	lift_failure
+Выдуманная 15, у нас запах газа в подъезде!	problem	gas
+выдуманная 15 кв 2 вода с потолка течёт с соседей	problem	roof_leak
+Примерный 11 кв 9 у нас унитаз засорился	problem	sewer_blockage
+ул Выдуманная д 15 кв 12 холодные батареи	problem	no_heating
+у меня из розетки пахнет гарью	problem	electrical_fault
+от щитка горелым пахнет	problem	electrical_fault
+течёт кран капает дорогой воды жалко	problem	pipe_leak
+кран капает	problem	pipe_leak
+вода в подвале	problem	-
+ТЕЧЁТ ТРУБА СРОЧНО	problem	pipe_leak
+сантехника нужно, течь под мойкой	problem	pipe_leak
+нужен электрик розетка не работает	problem	-
+нужен сантехник	problem	-
+хлопок в подъезде и запах газа	problem	explosion
+что то взорвалось в подвале	problem	explosion
+бабахнуло на кухне газовая плита	problem	explosion
+вода по стенам течёт в подъезде	problem	-
+батарею рвануло, кипяток на полу	problem	pipe_leak
+вода горячая еле тёплая	problem	no_hot_water
+горячая вода чуть тёплая течёт	problem	no_hot_water
+воды слабый напор на 9 этаже	problem	-
+напор воды очень слабый	problem	-
+света в подъезде нет на всех этажах	problem	stairway_light
+на площадке не горит свет	problem	stairway_light
+lift ne rabotaet	problem	lift_failure
+batareya holodnaya	problem	no_heating
+теч батарей в комнате срочна	problem	pipe_leak
+нету гарячей воды	problem	no_hot_water
+сввета нет	problem	no_electricity
+лифт сламался	problem	lift_failure
+запах газа срочно	problem	gas
+с крыши течёт на балкон	problem	roof_leak
+балкон заливает с крыши во время дождя	problem	roof_leak
+снег с крыши не убирают	problem	-
+во дворе не убран снег	problem	-
+двор не чистят, гололёд	problem	-
+горит мусорка во дворе	problem	-
+в подвале что-то горит, дым	problem	-
+соседке плохо, лежит, не открывает	problem	-
