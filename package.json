@@ -1,0 +1,28 @@
+{
+  "name": "@urbelyx/ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Помощник: забирает у ядра обезличенный текст, спрашивает ИИ-сервис и возвращает ярлыки",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "eval": "node dist/eval.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "size": "node scripts/check-size.mjs",
+    "test": "vitest run",
+    "check": "npm run size && npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.16.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}
