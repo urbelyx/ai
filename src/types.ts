@@ -1,4 +1,4 @@
-// Общий язык с ядром (договор 0.32.0, разделы ai/requests и ai/house-batches).
+// Общий язык с ядром (договор 0.33.0, разделы ai/requests и ai/house-batches).
 
 export interface Label {
   code: string;
