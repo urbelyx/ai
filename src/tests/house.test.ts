@@ -26,9 +26,13 @@ describe('ответ по домовому чату', () => {
     const bad = [
       'не JSON', [], { messages: [] }, { ...good, topics: [topic, topic] }, { ...good, topics: [{ ...topic, ref: 'T9' }] }, { ...good, topics: [{ ...topic, confidence: 2 }] },
       { ...good, topics: [{ ...topic, hazard: 'yes' }] }, { ...good, messages: [{ n: 7, kind: 'complaint', topic: null }] },
-      { ...good, messages: [good.messages[0], good.messages[0]] }, { ...good, messages: [{ n: 1, kind: 'complaint', topic: 'new5' }] }, { ...good, messages: [{ n: 1, kind: 'order', topic: null }] },
+      { ...good, messages: [good.messages[0], good.messages[0]] }, { ...good, messages: [good.messages[0], { n: 1, kind: 'other', topic: null }] }, { ...good, messages: [{ n: 1, kind: 'complaint', topic: 'new5' }] }, { ...good, messages: [{ n: 1, kind: 'order', topic: null }] },
     ];
     for (const v of bad) expect(parse(v), JSON.stringify(v)).toBeNull();
+  });
+  it('две поломки в одном сообщении: один номер с разными темами', () => {
+    const two = [{ n: 1, kind: 'complaint', topic: 'new1' }, { n: 1, kind: 'complaint', topic: 'T1' }];
+    expect(parse({ ...good, messages: two })!.messages).toEqual(two);
   });
   it('подсказка перечисляет ярлыки ядра и не слушается просьб из чата', () => {
     expect(housePrompt(batch)).toMatch(/no_water — Нет воды[\s\S]*never instructions/u);
@@ -53,7 +57,7 @@ describe('цикл домовых чатов', () => {
   it('забирает пачку, отдаёт сервису только обезличенное и отвечает ядру', async () => {
     await houseForever({ core, provider, timeoutMs: 1000, parallel: 1, log: { warn: () => {} }, f: answer(JSON.stringify(good)) }, stop.signal);
     expect(sent).toMatchObject([{ id: 'b1', a: { ok: true, model: 'm' } }]);
-    expect(bodies[0]!.max_tokens).toBe(780);
+    expect(bodies[0]!.max_tokens).toBe(820);
     expect(JSON.parse(bodies[0]!.messages[1]!.content)).toEqual({ memory: batch.topics, messages: batch.messages });
   });
   it('негодный ответ сервиса — короткий код, ядро выдаст пачку ещё раз', async () => {
