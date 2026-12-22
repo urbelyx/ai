@@ -13,7 +13,9 @@ let next = 0;
 const lane = async () => {
   while (next < batches.length) {
     const i = next++;
-    const a = await readHouse(cfg, batches[i]!, cfg.houseTimeoutMs);
+    // Как в ядре: сбой сервиса — та же пачка ещё раз, всего до трёх попыток.
+    let a = await readHouse(cfg, batches[i]!, cfg.houseTimeoutMs);
+    for (let n = 1; n < 3 && !a.ok; n++) a = await readHouse(cfg, batches[i]!, cfg.houseTimeoutMs);
     out[i] = JSON.stringify({ id: batches[i]!.id, ...a });
     process.stderr.write(`${batches[i]!.id}: ${a.ok ? 'ok' : a.error} ${a.latencyMs ?? '-'} мс\n`);
   }

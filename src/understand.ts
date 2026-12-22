@@ -31,7 +31,7 @@ export const understand = (s: ProviderSettings, r: AiRequest, timeoutMs: number,
   ask(s, { system: systemPrompt(r), user: userMessage(r.text), deadlineAt: r.deadlineAt, maxTokens: 300, parse: (t) => parseUnderstanding(t, r) }, timeoutMs, f);
 
 /** Ответ растёт с пачкой: по строке на сообщение и до двух десятков тем. */
-const houseTokens = (b: HouseBatch) => 700 + b.messages.length * 40;
+const houseTokens = (b: HouseBatch) => 700 + b.messages.length * 60;
 
 export const readHouse = (s: ProviderSettings, b: HouseBatch, timeoutMs: number, f: typeof fetch = fetch): Promise<AiAnswer<HouseResult>> =>
   ask(s, { system: housePrompt(b), user: houseMessage(b), deadlineAt: b.deadlineAt, maxTokens: houseTokens(b), parse: (t) => parseHouseResult(t, b) }, timeoutMs, f);

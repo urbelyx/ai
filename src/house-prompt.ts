@@ -17,11 +17,13 @@ export function housePrompt(b: Pick<HouseBatch, 'problems' | 'zones'>): string {
     'kind of a message:',
     'complaint = the author says that THEY see or suffer a fault in this building or yard right now (agreeing counts too: «у нас тоже», «+»);',
     'hazard = the author reports possible danger right now: gas smell, fire, smoke, sparks, burning smell, water on wiring, boiling water, flooding, someone trapped;',
-    'resolved = the author says that a known problem is over («дали воду», «починили»); question = only asks («у всех есть вода?», «когда включат?»);',
+    'resolved = the author says that a known problem is over («дали воду», «починили»); question = only asks and does not say that the author suffers it («у всех есть вода?», «когда включат?»);',
     'notice = an announcement of planned works or outages; advert = offers services or goods, even if it names a fault; past = about another time or already over;',
     'other = everything else: chatter, jokes, greetings, quarrels, complaints about people, prices or officials, and an author saying that everything is fine for them.',
+    'A message that describes the trouble of the author now is a complaint even when it ends with a question or a reproach («темно, хоть глаз выколи, когда почините?»), and it may name the fault only by what follows from it.',
     'A calm denial («у меня есть», «не пахнет») is "other", not "complaint" and not "resolved".',
-    'Give "topic" to every complaint, hazard, resolved and notice message; use null for the rest. List every message once.',
+    'Give "topic" to every complaint, hazard, resolved and notice message; use null for the rest. List every message once;',
+    'only when one message reports two or three different faults, repeat it with the same n, once for each topic («ни света, ни домофона» = two entries).',
     'topics: return every new topic and every memory topic whose state changed. Use the memory ref when it is the same problem in the same place; do not duplicate it as new.',
     'Different faults, or the same fault in different places (a leak in entrance 1 and a leak in the basement), are different topics. No topic for chatter, adverts or questions.',
     'problem: one code from the problem list; null if none fits — then describe it in the summary (for example «Не вывозят мусор со двора»). Never invent codes.',
@@ -79,10 +81,12 @@ export function parseHouseResult(raw: string, b: HouseBatch): HouseResult | null
   if (!topics) return null;
   const refs = new Set([...topics.map((t) => t.ref), ...b.topics.map((t) => t.ref)]);
   const messages: HouseResult['messages'] = [];
+  // Две поломки в одном сообщении — тот же номер с другой темой; дважды в одну тему или рядом с «без темы» — ошибка.
+  const clash = (n: unknown, topic: string | null) => messages.some((q) => q.n === n && (q.topic === topic || q.topic === null || topic === null));
   for (const x of v.messages) {
     if (!isObj(x)) return null;
     const topic = orNull(x.topic);
-    if (!b.messages.some((q) => q.n === x.n) || messages.some((q) => q.n === x.n)) return null;
+    if (!b.messages.some((q) => q.n === x.n) || clash(x.n, topic)) return null;
     if (!KINDS.includes(x.kind as MessageKind) || (topic !== null && !refs.has(topic))) return null;
     messages.push({ n: x.n as number, kind: x.kind as MessageKind, topic });
   }
