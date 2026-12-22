@@ -12,6 +12,10 @@
 3. Отвечает ядру (`POST /ai/requests/{id}/answer`). Решает ядро: правила главнее, подсказка — по порогам.
    Не успел к сроку ядра (12 с) — житель получает ответ по правилам.
 
+Домовые чаты (договор 0.33.0) — отдельный цикл по одной пачке: `GET /ai/house-batches` → темы чата
+(`src/house-prompt.ts`) → `POST /ai/house-batches/{id}/answer`. Создавать ли задачу, решает ядро. Ждём сервис до
+`AI_HOUSE_TIMEOUT_MS` (90 с): чат никого не задерживает.
+
 Своих списков, правил и базы у помощника нет. В журнал — только номер запроса, итог и время.
 
 ## Запуск
@@ -19,3 +23,8 @@
 
 ## Проверка на наборе фраз
 `node dist/eval.js запросы.jsonl ответы.jsonl` — те же подсказка и проверка, что в работе, без ядра. Тексты набора — выдуманные.
+
+Домовые чаты (`eval/house-chats.json`, выдуманные переписки) — нужна папка ядра `../server`:
+1. `node --experimental-strip-types eval/house.ts prepare ../server` — пачки, обезличенные кодом ядра;
+2. `node dist/eval-house.js eval/house-batches.jsonl eval/house-answers.jsonl` — нужны `AI_URL`, `AI_KEY`, `AI_MODEL`;
+3. `node --experimental-strip-types eval/house.ts score ../server eval/house-answers.jsonl` — сколько чатов решено верно.

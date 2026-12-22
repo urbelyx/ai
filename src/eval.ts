@@ -13,7 +13,7 @@ const items = readFileSync(input, 'utf8').split('\n').filter(Boolean)
   .map((l) => ({ ...(JSON.parse(l) as AiRequest), purpose: 'resident_text' as const, deadlineAt: '9999-01-01T00:00:00Z' }));
 const answers = new Map<string, AiAnswer>();
 const deps: WorkerDeps = {
-  core: { take: async () => [], answer: async (id, a) => (answers.set(id, a), true) },
+  core: { take: async () => [], answer: async (id, a) => (answers.set(id, a), true), takeHouse: async () => [], answerHouse: async () => true },
   provider: cfg, timeoutMs: cfg.timeoutMs, parallel: 4, log: { warn: (m) => process.stderr.write(`${m}\n`) },
 };
 await runBatch(deps, items);

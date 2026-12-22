@@ -51,9 +51,9 @@ async function post(s: ProviderSettings, body: object, timeoutMs: number, f: typ
   }
 }
 
-export async function complete(s: ProviderSettings, system: string, user: string, timeoutMs: number, f: typeof fetch = fetch): Promise<Completion> {
+export async function complete(s: ProviderSettings, system: string, user: string, timeoutMs: number, f: typeof fetch = fetch, maxTokens = 300): Promise<Completion> {
   const started = Date.now();
-  const base = { model: s.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 300, stream: false };
+  const base = { model: s.model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: maxTokens, stream: false };
   let r = await post(s, s.jsonMode ? { ...base, response_format: { type: 'json_object' } } : base, timeoutMs, f);
   // Сервис не понимает response_format — повторить без него (время то же).
   if (r.status === 400 && s.jsonMode && /response_format/iu.test(r.raw.slice(0, 2000))) r = await post(s, base, Math.max(1000, timeoutMs - (Date.now() - started)), f);

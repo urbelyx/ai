@@ -1,8 +1,8 @@
 // Цикл помощника: длинный опрос ядра → вызовы ИИ-сервиса (не больше parallel одновременно) → ответы ядру.
 import type { CoreClient } from './core.ts';
 import type { ProviderSettings } from './provider.ts';
-import type { AiAnswer, AiRequest } from './types.ts';
-import { understand } from './understand.ts';
+import type { AiAnswer, AiRequest, HouseBatch, HouseResult } from './types.ts';
+import { readHouse, understand } from './understand.ts';
 
 export interface Log {
   warn(message: string): void;
@@ -12,6 +12,8 @@ export interface WorkerDeps {
   core: CoreClient;
   provider: ProviderSettings;
   timeoutMs: number;
+  /** Домовой чат никого не задерживает — ждём дольше. */
+  houseTimeoutMs?: number;
   parallel: number;
   log: Log;
   f?: typeof fetch;
@@ -39,15 +41,35 @@ export async function runBatch(d: WorkerDeps, items: AiRequest[]): Promise<AiAns
   return out;
 }
 
-export async function workForever(d: WorkerDeps, stop: AbortSignal): Promise<void> {
+/** Одна пачка домового чата. В журнал — без текста. */
+export async function runHouse(d: WorkerDeps, b: HouseBatch): Promise<AiAnswer<HouseResult>> {
+  const a = await readHouse(d.provider, b, d.houseTimeoutMs ?? d.timeoutMs, d.f);
+  const accepted = await d.core.answerHouse(b.id, a);
+  d.log.warn(`домовой чат ${b.id}: ${a.ok ? 'ok' : a.error} ${a.latencyMs ?? '-'} мс, сообщений ${b.messages.length}${accepted ? '' : ', не принят'}`);
+  return a;
+}
+
+/** Жители в личных диалогах: первая очередь, они ждут ответа. */
+export const workForever = (d: WorkerDeps, stop: AbortSignal) =>
+  loop(d.log, stop, async () => {
+    const items = await d.core.take(25, d.parallel);
+    if (items.length > 0) await runBatch(d, items);
+  });
+
+/** Домовые чаты: отдельный цикл по одной пачке, чтобы чаты не задерживали личные диалоги. */
+export const houseForever = (d: WorkerDeps, stop: AbortSignal) =>
+  loop(d.log, stop, async () => {
+    for (const b of await d.core.takeHouse(25)) await runHouse(d, b);
+  });
+
+async function loop(log: Log, stop: AbortSignal, step: () => Promise<void>): Promise<void> {
   let pause = 1000;
   while (!stop.aborted) {
     try {
-      const items = await d.core.take(25, d.parallel);
-      if (items.length > 0) await runBatch(d, items);
+      await step();
       pause = 1000;
     } catch (e) {
-      d.log.warn(e instanceof Error ? e.message : 'ядро: ошибка');
+      log.warn(e instanceof Error ? e.message : 'ядро: ошибка');
       await new Promise((r) => setTimeout(r, pause));
       pause = Math.min(pause * 2, 30_000);
     }

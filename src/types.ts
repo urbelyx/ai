@@ -1,4 +1,4 @@
-// Общий язык с ядром (договор 0.29.0, раздел ai/requests).
+// Общий язык с ядром (договор 0.33.0, разделы ai/requests и ai/house-batches).
 
 export interface Label {
   code: string;
@@ -24,9 +24,28 @@ export interface Understanding {
   confidence: number;
 }
 
-export interface AiAnswer {
+export type MessageKind = 'complaint' | 'hazard' | 'resolved' | 'question' | 'notice' | 'advert' | 'past' | 'other';
+
+/** Пачка сообщений домового чата (обезличены, авторы — «Ж1», «Ж2»). */
+export interface HouseBatch {
+  id: string;
+  messages: { n: number; author: string; text: string }[];
+  topics: { ref: string; problem: string | null; summary: string; reporters: number; status: string }[];
+  problems: Label[];
+  zones: Label[];
+  deadlineAt: string;
+}
+
+export interface HouseResult {
+  messages: { n: number; kind: MessageKind; topic: string | null }[];
+  topics: {
+    ref: string; problem: string | null; summary: string; present: boolean; resolved: boolean; hazard: boolean; zone: string; confidence: number;
+  }[];
+}
+
+export interface AiAnswer<T = Understanding> {
   ok: boolean;
-  result?: Understanding;
+  result?: T;
   error?: string;
   model?: string;
   latencyMs?: number;
