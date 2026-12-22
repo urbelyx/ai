@@ -9,6 +9,8 @@ export interface Config {
   model: string;
   /** Сколько ждать ИИ-сервис на один запрос (не дольше срока ядра). */
   timeoutMs: number;
+  /** То же для пачки домового чата. */
+  houseTimeoutMs: number;
   /** Сколько запросов к ИИ-сервису одновременно. */
   parallel: number;
   /** Отправлять response_format json_object (не все сервисы его понимают). */
@@ -27,12 +29,13 @@ function int(env: NodeJS.ProcessEnv, name: string, def: number, min: number, max
   return v;
 }
 
-export function readAiConfig(env: NodeJS.ProcessEnv = process.env): Pick<Config, 'aiUrl' | 'aiKey' | 'model' | 'timeoutMs' | 'jsonMode'> {
+export function readAiConfig(env: NodeJS.ProcessEnv = process.env): Pick<Config, 'aiUrl' | 'aiKey' | 'model' | 'timeoutMs' | 'houseTimeoutMs' | 'jsonMode'> {
   const aiUrl = need(env, 'AI_URL').replace(/\/$/, '');
   if (!/^https:\/\//.test(aiUrl) && !/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\//.test(`${aiUrl}/`)) throw new Error('AI_URL: только https');
   return {
     aiUrl, aiKey: need(env, 'AI_KEY'), model: need(env, 'AI_MODEL'),
-    timeoutMs: int(env, 'AI_TIMEOUT_MS', 19_000, 1000, 60_000), jsonMode: (env.AI_JSON_MODE ?? '1') !== '0',
+    timeoutMs: int(env, 'AI_TIMEOUT_MS', 19_000, 1000, 60_000), houseTimeoutMs: int(env, 'AI_HOUSE_TIMEOUT_MS', 90_000, 1000, 115_000),
+    jsonMode: (env.AI_JSON_MODE ?? '1') !== '0',
   };
 }
 

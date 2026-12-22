@@ -16,7 +16,7 @@ async function run(fetchImpl: typeof fetch, items: AiRequest[]) {
   const sent: { id: string; a: AiAnswer }[] = [];
   const calls: RequestInit[] = [];
   const f = (async (url: string, init: RequestInit) => (calls.push(init), fetchImpl(url, init))) as typeof fetch;
-  const core = { take: async () => [], answer: async (id: string, a: AiAnswer) => (sent.push({ id, a }), true) };
+  const core = { take: async () => [], answer: async (id: string, a: AiAnswer) => (sent.push({ id, a }), true), takeHouse: async () => [], answerHouse: async () => true };
   await runBatch({ core, provider, timeoutMs: 5000, parallel: 2, log: { warn: () => {} }, f }, items);
   return { sent, calls };
 }
