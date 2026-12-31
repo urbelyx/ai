@@ -15,6 +15,8 @@ export interface Config {
   parallel: number;
   /** Отправлять response_format json_object (не все сервисы его понимают). */
   jsonMode: boolean;
+  /** Подсказки вида работ (AI_SUGGEST=1). По умолчанию выключены: сначала измеряем точность, и одной галочки организации мало. */
+  suggest: boolean;
 }
 
 function need(env: NodeJS.ProcessEnv, name: string): string {
@@ -42,6 +44,6 @@ export function readAiConfig(env: NodeJS.ProcessEnv = process.env): Pick<Config,
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     coreUrl: need(env, 'CORE_URL').replace(/\/$/, ''), coreKey: need(env, 'CORE_KEY'),
-    ...readAiConfig(env), parallel: int(env, 'AI_PARALLEL', 4, 1, 16),
+    ...readAiConfig(env), parallel: int(env, 'AI_PARALLEL', 4, 1, 16), suggest: env.AI_SUGGEST?.trim() === '1',
   };
 }

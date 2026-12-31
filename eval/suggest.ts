@@ -1,5 +1,5 @@
 // Точность подсказок вида работ (src/suggest.ts) на выдуманных фразах eval/phrases.tsv, без ядра и без заявок.
-// node --experimental-strip-types eval/suggest.ts ../server [виды.tsv]   (нужны AI_URL, AI_KEY, AI_MODEL)
+// node --experimental-strip-types eval/suggest.ts ../server [виды.tsv] [фразы.tsv]   (нужны AI_URL, AI_KEY, AI_MODEL)
 // Считает: верно, неверно, промолчал, лишняя подсказка (там, где верного вида в списке нет). Лишняя и неверная хуже молчания.
 // «Лишняя» — для разбора глазами: у фраз без кода («розетка не работает») подсказка бывает и уместной.
 import { readFileSync } from 'node:fs';
@@ -9,8 +9,8 @@ import { readAiConfig } from '../src/config.ts';
 import { chooseWorkType } from '../src/suggest.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const [server, typesFile = join(here, 'work-types.tsv')] = process.argv.slice(2);
-if (!server) throw new Error('Использование: node --experimental-strip-types eval/suggest.ts <папка server> [виды.tsv]');
+const [server, typesFile = join(here, 'work-types.tsv'), phrasesFile = join(here, 'phrases.tsv')] = process.argv.slice(2);
+if (!server) throw new Error('Использование: node --experimental-strip-types eval/suggest.ts <папка server> [виды.tsv] [фразы.tsv]');
 const { prepareForAssistant } = await import(resolve(server, 'src/modules/channel/service/privacy.ts'));
 const table = (file: string) => readFileSync(file, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split('\t'));
 
@@ -27,7 +27,7 @@ const types = table(typesFile).map(([id, title]) => ({ id: id!, title: title! })
 const missing = [...new Set(Object.values(FITS).flat())].filter((c) => !types.some((t) => t.id === c));
 if (missing.length) throw new Error(`В списке видов работ нет кодов: ${missing.join(', ')}`);
 const cfg = readAiConfig();
-const rows = table(join(here, 'phrases.tsv')).filter((r) => r[1] === 'problem');
+const rows = table(phrasesFile).filter((r) => r[1] === 'problem');
 const count: Record<string, number> = { верно: 0, неверно: 0, промолчал: 0, лишняя: 0, 'верно промолчал': 0, 'нет ответа': 0, 'отказ фильтра': 0 };
 
 function verdict(code: string, got: string | null): string {

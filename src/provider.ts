@@ -1,5 +1,6 @@
 // Вызов ИИ-сервиса в виде, совместимом с OpenAI: POST {AI_URL}/chat/completions, ключ Bearer.
 // Текст ответа сервиса в ошибку не копируется (сервис может повторить запрос) — только короткий код.
+import { requestJson } from './http.ts';
 
 export type ProviderErrorKind = 'auth' | 'quota' | 'rate_limit' | 'timeout' | 'network' | 'server' | 'bad_response' | 'bad_request';
 
@@ -33,6 +34,14 @@ function kindOf(status: number, raw: string): ProviderErrorKind {
   if (status === 429) return 'rate_limit';
   if (status >= 500) return 'server';
   return 'bad_request';
+}
+
+/** Остаток токенов на счёте: GET {AI_URL}/balance, поле token_balance (так у AI STAR). Сервис не отдаёт или ответил непонятно — undefined. */
+export async function balance(s: ProviderSettings, timeoutMs: number, f: typeof fetch = fetch, stop?: AbortSignal): Promise<number | undefined> {
+  const init: RequestInit = { redirect: 'error', headers: { accept: 'application/json', authorization: `Bearer ${s.aiKey}` } };
+  const body = (await requestJson(f, 'ИИ-сервис: остаток', `${s.aiUrl}/balance`, init, timeoutMs, stop).catch(() => null)) as { token_balance?: number } | null;
+  const n = Math.floor(body?.token_balance ?? NaN);
+  return Number.isSafeInteger(n) ? Math.max(0, n) : undefined;
 }
 
 async function post(s: ProviderSettings, body: object, timeoutMs: number, f: typeof fetch): Promise<{ status: number; raw: string }> {

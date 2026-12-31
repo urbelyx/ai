@@ -1,0 +1,63 @@
+# Контрольный набор подсказок вида работ. Все тексты выдуманы. Составлен 31.12.2026 после правки описания в src/suggest.ts и ДО прогона.
+# Описание по этим фразам не подгонять: подогнали — нужен новый набор. Столбцы — как в phrases.tsv.
+второй день сидим без горячей, моемся из тазика	problem	no_hot_water
+с горячего крана еле тёплая бежит	problem	no_hot_water
+горячая вода ржавая и холодная почти	problem	no_hot_water
+gor voda propala vo vsem podezde	problem	no_hot_water
+почему отключили горячую воду никто не предупредил	problem	no_hot_water
+из кранов ничего не бежит ни горячая ни холодная	problem	no_water
+холодной воды нет на пятом этаже	problem	no_water
+вода пропала час назад, унитаз смыть нечем	problem	no_water
+нету воды с обеда	problem	no_water
+холодная вода отключена а объявления не было	problem	no_water
+батареи ледяные с вечера	problem	no_heating
+в зале холодно, радиатор не греет вообще	problem	no_heating
+отопление не работает у всего стояка	problem	no_heating
+у ребёнка в комнате 15 градусов батарея холодная	problem	no_heating
+одна батарея горячая вторая чуть тёплая	problem	weak_heating
+плохо топят, дома 17	problem	weak_heating
+трубы отопления чуть тёплые наверху	problem	weak_heating
+в квартире вырубило свет, у соседей есть	problem	no_electricity
+нет электричества во всём подъезде	problem	no_electricity
+света нет с шести утра	problem	no_electricity
+счётчик не горит и света нет	problem	no_electricity
+щиток на площадке трещит и пахнет горелым	problem	electrical_fault
+розетка на кухне почернела и искрит	problem	electrical_fault
+выбивает автомат как включу чайник	problem	electrical_fault
+провод висит оголённый в тамбуре	problem	electrical_fault
+на третьем этаже темно, лампа перегорела	problem	stairway_light
+в подъезде свет горит через раз моргает	problem	stairway_light
+у входа фонарь над козырьком не горит	problem	stairway_light
+унитаз не смывает, вода стоит	problem	sewer_blockage
+канализация лезет через ванну	problem	sewer_blockage
+раковина на кухне не уходит вода, и у соседей снизу тоже	problem	sewer_blockage
+в подвале воняет стоками, труба забита	problem	sewer_blockage
+kanalizacia zabilas pomogite	problem	sewer_blockage
+после дождя мокрый угол под самой крышей, мы на последнем этаже	problem	roof_leak
+крыша течёт над лоджией пятого этажа	problem	roof_leak
+снег растаял и с чердака капает в подъезд	problem	roof_leak
+на верхнем этаже с потолка льёт когда дождь	problem	roof_leak
+капает кран на батарее под окном	problem	pipe_leak
+под раковиной лужа, подтекает соединение	problem	pipe_leak
+полотенцесушитель подтекает на резьбе	problem	pipe_leak
+стояк холодной воды мокрый весь, капли	problem	pipe_leak
+труба в туалете прохудилась брызгает	problem	pipe_leak
+лопнула батарея кипяток на полу	problem	pipe_leak
+затапливает сверху, по обоям бежит	problem	pipe_leak
+сильно пахнет газом в подъезде у второй квартиры	problem	gas
+газ чувствуется на кухне, плита выключена	problem	gas
+шипит газовая труба и запах	problem	gas
+хлопок был в подвале, окна задрожали	problem	explosion
+лифт гудит и не едет	problem	-
+кнопка лифта западает на первом этаже	problem	-
+домофон не открывает дверь с трубки	problem	-
+входная дверь не закрывается, сквозит	problem	-
+мусоропровод забит на четвёртом	problem	-
+мусор не вывозят третий день	problem	-
+дворник не чистит крыльцо, лёд	problem	-
+сломали почтовый ящик	problem	-
+окно в подъезде разбито	problem	-
+качели во дворе сломаны	problem	-
+соседи шумят ночью, сделайте что нибудь	problem	-
+перила шатаются на лестнице	problem	-
+что то гудит в стене всю ночь	problem	-

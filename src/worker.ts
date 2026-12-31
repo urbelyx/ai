@@ -1,6 +1,6 @@
 // Цикл помощника: длинный опрос ядра → вызовы ИИ-сервиса (не больше parallel одновременно) → ответы ядру.
 import type { CoreClient } from './core.ts';
-import type { ProviderSettings } from './provider.ts';
+import { balance, type ProviderSettings } from './provider.ts';
 import { chooseWorkType } from './suggest.ts';
 import type { AiAnswer, AiRequest, HouseBatch, HouseResult } from './types.ts';
 import { readHouse, understand } from './understand.ts';
@@ -75,6 +75,8 @@ export async function runSuggest(d: WorkerDeps, after: number, stop?: AbortSigna
   for (const t of items) {
     if (stop?.aborted) return after;
     const a = await chooseWorkType(d.provider, t, workTypes, d.timeoutMs, d.f);
+    // Не записался расход — дальше не идём: иначе предел на сутки не сработает.
+    await d.core.usage({ ok: a.ok, error: a.error, inputTokens: a.inputTokens, outputTokens: a.outputTokens });
     if (!a.ok && a.error !== 'bad_response' && a.error !== 'bad_request') throw new Error(`подсказки: ИИ-сервис не ответил (${a.error})`);
     const chosen = a.result?.workTypeId;
     const made = chosen ? await d.core.suggest(t.taskId, chosen) : false;
@@ -83,7 +85,7 @@ export async function runSuggest(d: WorkerDeps, after: number, stop?: AbortSigna
   return next;
 }
 
-/** Подсказки не срочные: отдельный цикл по одной заявке, жителей не задерживает. Галочка выключена — ядро отдаёт пусто. */
+/** Подсказки не срочные: отдельный цикл по одной заявке, жителей не задерживает. Галочка выключена или предел расхода исчерпан — ядро отдаёт пусто. */
 export function suggestForever(d: WorkerDeps, stop: AbortSignal): Promise<void> {
   let after = 0;
   return loop(d.log, stop, async () => {
@@ -93,8 +95,23 @@ export function suggestForever(d: WorkerDeps, stop: AbortSignal): Promise<void> 
   });
 }
 
+const BALANCE_EVERY_MS = 15 * 60_000;
+
+export async function runBalance(d: WorkerDeps, stop?: AbortSignal): Promise<void> {
+  const left = await balance(d.provider, d.timeoutMs, d.f, stop);
+  if (left !== undefined) await d.core.balance(left);
+}
+
+/** Остаток у ИИ-сервиса — ядру, чтобы администратор узнал о конце лимита заранее. Сервис не отдаёт остаток — молчим. */
+export const balanceForever = (d: WorkerDeps, stop: AbortSignal) =>
+  loop(d.log, stop, async () => {
+    await runBalance(d, stop).catch((e: unknown) => d.log.warn(e instanceof Error ? e.message : 'ядро: ошибка'));
+    await rest(BALANCE_EVERY_MS, stop);
+  });
+
 /** Пауза, которую прерывает остановка. */
 const rest = (ms: number, stop: AbortSignal) => new Promise<void>((go) => {
+  if (stop.aborted) return go();
   const done = () => {
     clearTimeout(timer);
     stop.removeEventListener('abort', done);

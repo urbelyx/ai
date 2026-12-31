@@ -31,7 +31,7 @@ async function helper(items: object[]) {
   await once(server, 'listening');
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const p = spawn(process.execPath, ['--experimental-strip-types', '--no-warnings', MAIN], {
-    env: { PATH: process.env.PATH, CORE_URL: base, CORE_KEY: 'k', AI_URL: `${base}/v1`, AI_KEY: 'k', AI_MODEL: 'm' },
+    env: { PATH: process.env.PATH, CORE_URL: base, CORE_KEY: 'k', AI_URL: `${base}/v1`, AI_KEY: 'k', AI_MODEL: 'm', AI_SUGGEST: '1' },
   });
   ends.push(() => { p.kill('SIGKILL'); server.closeAllConnections(); server.close(); });
   const until = async (path: string) => { while (!asked.includes(path)) await sleep(20); };
