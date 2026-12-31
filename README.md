@@ -27,6 +27,9 @@
 ## Проверка на наборе фраз
 `node dist/eval.js запросы.jsonl ответы.jsonl` — те же подсказка и проверка, что в работе, без ядра. Тексты набора — выдуманные.
 
+Подсказки вида работ: `node --experimental-strip-types eval/suggest.ts ../server [виды.tsv]` — нужны `AI_URL`, `AI_KEY`, `AI_MODEL`. Без ядра и заявок;
+в `eval/work-types.tsv` названия примерные, для точного замера передайте настоящие (коды те же).
+
 Домовые чаты (`eval/house-chats.json`, выдуманные переписки) — нужна папка ядра `../server`:
 1. `node --experimental-strip-types eval/house.ts prepare ../server` — пачки, обезличенные кодом ядра;
 2. `node dist/eval-house.js eval/house-batches.jsonl eval/house-answers.jsonl` — нужны `AI_URL`, `AI_KEY`, `AI_MODEL`;
