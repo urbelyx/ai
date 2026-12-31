@@ -53,14 +53,14 @@ export async function runHouse(d: WorkerDeps, b: HouseBatch): Promise<AiAnswer<H
 /** Жители в личных диалогах: первая очередь, они ждут ответа. */
 export const workForever = (d: WorkerDeps, stop: AbortSignal) =>
   loop(d.log, stop, async () => {
-    const items = await d.core.take(25, d.parallel);
+    const items = await d.core.take(25, d.parallel, stop);
     if (items.length > 0) await runBatch(d, items);
   });
 
 /** Домовые чаты: отдельный цикл по одной пачке, чтобы чаты не задерживали личные диалоги. */
 export const houseForever = (d: WorkerDeps, stop: AbortSignal) =>
   loop(d.log, stop, async () => {
-    for (const b of await d.core.takeHouse(25)) await runHouse(d, b);
+    for (const b of await d.core.takeHouse(25, stop)) await runHouse(d, b);
   });
 
 const SUGGEST_AT_ONCE = 10;
@@ -70,9 +70,10 @@ const SUGGEST_EVERY_MS = 30_000;
  * Одна пачка заявок без вида работ, с номера after. Ответ — откуда продолжать. Сервис недоступен — ошибка: ту же пачку возьмём позже,
  * ядро уже подсказанное второй раз не отдаёт. Непонятный ответ на одну заявку остальных не держит: вид выберет человек.
  */
-export async function runSuggest(d: WorkerDeps, after: number): Promise<number> {
+export async function runSuggest(d: WorkerDeps, after: number, stop?: AbortSignal): Promise<number> {
   const { items, workTypes, next } = await d.core.tasks(after, SUGGEST_AT_ONCE);
   for (const t of items) {
+    if (stop?.aborted) return after;
     const a = await chooseWorkType(d.provider, t, workTypes, d.timeoutMs, d.f);
     if (!a.ok && a.error !== 'bad_response' && a.error !== 'bad_request') throw new Error(`подсказки: ИИ-сервис не ответил (${a.error})`);
     const chosen = a.result?.workTypeId;
@@ -86,12 +87,24 @@ export async function runSuggest(d: WorkerDeps, after: number): Promise<number> 
 export function suggestForever(d: WorkerDeps, stop: AbortSignal): Promise<void> {
   let after = 0;
   return loop(d.log, stop, async () => {
-    const next = await runSuggest(d, after);
-    if (next === after) await new Promise((r) => setTimeout(r, SUGGEST_EVERY_MS));
+    const next = await runSuggest(d, after, stop);
+    if (next === after) await rest(SUGGEST_EVERY_MS, stop);
     after = next;
   });
 }
 
+/** Пауза, которую прерывает остановка. */
+const rest = (ms: number, stop: AbortSignal) => new Promise<void>((go) => {
+  const done = () => {
+    clearTimeout(timer);
+    stop.removeEventListener('abort', done);
+    go();
+  };
+  const timer = setTimeout(done, ms);
+  stop.addEventListener('abort', done);
+});
+
+/** Остановка прерывает ожидание, а взятое у ядра доводится до ответа: иначе житель ждал бы его до конца срока. */
 async function loop(log: Log, stop: AbortSignal, step: () => Promise<void>): Promise<void> {
   let pause = 1000;
   while (!stop.aborted) {
@@ -99,8 +112,9 @@ async function loop(log: Log, stop: AbortSignal, step: () => Promise<void>): Pro
       await step();
       pause = 1000;
     } catch (e) {
+      if (stop.aborted) return;
       log.warn(e instanceof Error ? e.message : 'ядро: ошибка');
-      await new Promise((r) => setTimeout(r, pause));
+      await rest(pause, stop);
       pause = Math.min(pause * 2, 30_000);
     }
   }
