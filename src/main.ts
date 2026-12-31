@@ -1,7 +1,7 @@
 // Запуск помощника: забирает у ядра обезличенные тексты и возвращает ярлыки.
 import { readConfig } from './config.ts';
 import { coreClient } from './core.ts';
-import { houseForever, workForever, type Log, type WorkerDeps } from './worker.ts';
+import { houseForever, suggestForever, workForever, type Log, type WorkerDeps } from './worker.ts';
 
 const log: Log = { warn: (m) => process.stderr.write(`${new Date().toISOString()} ${m}\n`) };
 const cfg = readConfig();
@@ -18,3 +18,4 @@ const deps: WorkerDeps = {
 };
 void workForever(deps, stop.signal);
 void houseForever(deps, stop.signal);
+void suggestForever(deps, stop.signal);

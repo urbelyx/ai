@@ -12,7 +12,7 @@ interface Job<T> {
   parse: (text: string) => T | null;
 }
 
-async function ask<T>(s: ProviderSettings, j: Job<T>, timeoutMs: number, f: typeof fetch): Promise<AiAnswer<T>> {
+export async function ask<T>(s: ProviderSettings, j: Job<T>, timeoutMs: number, f: typeof fetch): Promise<AiAnswer<T>> {
   // Не дольше срока ядра: после него ответ уже не нужен.
   const left = new Date(j.deadlineAt).getTime() - Date.now() - 300;
   const limit = Math.min(timeoutMs, left);
