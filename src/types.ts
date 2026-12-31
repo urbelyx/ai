@@ -58,6 +58,9 @@ export interface AiTaskList {
   next: number;
 }
 
+/** Расход одного обращения к ИИ-сервису (договор 0.67.0, ai/usage). */
+export type Usage = Pick<AiAnswer, 'ok' | 'error' | 'inputTokens' | 'outputTokens'>;
+
 export interface AiAnswer<T = Understanding> {
   ok: boolean;
   result?: T;

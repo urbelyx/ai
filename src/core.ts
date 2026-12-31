@@ -1,6 +1,6 @@
 // Запросы к ядру по договору (раздел ai/requests). Ключ помощника — только из окружения.
 import { requestJson, type Fetch } from './http.ts';
-import type { AiAnswer, AiRequest, AiTaskList, HouseBatch, HouseResult } from './types.ts';
+import type { AiAnswer, AiRequest, AiTaskList, Usage, HouseBatch, HouseResult } from './types.ts';
 
 export interface CoreClient {
   /** stop прерывает ожидание, но не начатую выдачу. */
@@ -11,6 +11,10 @@ export interface CoreClient {
   tasks(after: number, limit: number): Promise<AiTaskList>;
   /** false — такая подсказка уже была или вид работ уже указал человек. */
   suggest(taskId: string, workTypeId: string): Promise<boolean>;
+  /** Расход обращения, которое не ответ на запрос ядра (подсказка): ядро считает предел на сутки по всем обращениям. */
+  usage(u: Usage): Promise<void>;
+  /** Остаток по ответу ИИ-сервиса. */
+  balance(tokens: number): Promise<void>;
 }
 
 export function coreClient(baseUrl: string, key: string, f: Fetch = fetch): CoreClient {
@@ -39,6 +43,12 @@ export function coreClient(baseUrl: string, key: string, f: Fetch = fetch): Core
     async suggest(taskId, workTypeId) {
       const body = { taskId, workTypeId, kind: 'work_type', reason: 'По словам заявки' };
       return ((await call('ядро: подсказка', '/ai/suggestions', { method: 'POST', body: JSON.stringify(body) })) as { created: boolean }).created;
+    },
+    async usage(u) {
+      await call('ядро: расход', '/ai/usage', { method: 'POST', body: JSON.stringify(u) });
+    },
+    async balance(tokens) {
+      await call('ядро: остаток', '/ai/balance', { method: 'POST', body: JSON.stringify({ tokens }) });
     },
   };
 }

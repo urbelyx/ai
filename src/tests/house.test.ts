@@ -14,7 +14,7 @@ const topic = { ref: 'new1', problem: 'no_water', summary: ' Нет  воды ',
 const good = { messages: [{ n: 1, kind: 'complaint', topic: 'new1' }, { n: 2, kind: 'complaint', topic: 'new1' }], topics: [topic] };
 const parse = (v: unknown) => parseHouseResult(typeof v === 'string' ? v : JSON.stringify(v), batch);
 
-const noTasks = { tasks: async () => ({ items: [], workTypes: [], next: 0 }), suggest: async () => false };
+const noTasks = { tasks: async () => ({ items: [], workTypes: [], next: 0 }), suggest: async () => false, usage: async () => undefined, balance: async () => undefined };
 
 describe('ответ по домовому чату', () => {
   it('верный ответ, в том числе с текстом вокруг; лишние поля отбрасываются', () => {
