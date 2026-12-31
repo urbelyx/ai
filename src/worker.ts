@@ -1,6 +1,7 @@
 // Цикл помощника: длинный опрос ядра → вызовы ИИ-сервиса (не больше parallel одновременно) → ответы ядру.
 import type { CoreClient } from './core.ts';
 import type { ProviderSettings } from './provider.ts';
+import { chooseWorkType } from './suggest.ts';
 import type { AiAnswer, AiRequest, HouseBatch, HouseResult } from './types.ts';
 import { readHouse, understand } from './understand.ts';
 
@@ -61,6 +62,35 @@ export const houseForever = (d: WorkerDeps, stop: AbortSignal) =>
   loop(d.log, stop, async () => {
     for (const b of await d.core.takeHouse(25)) await runHouse(d, b);
   });
+
+const SUGGEST_AT_ONCE = 10;
+const SUGGEST_EVERY_MS = 30_000;
+
+/**
+ * Одна пачка заявок без вида работ, с номера after. Ответ — откуда продолжать. Сервис недоступен — ошибка: ту же пачку возьмём позже,
+ * ядро уже подсказанное второй раз не отдаёт. Непонятный ответ на одну заявку остальных не держит: вид выберет человек.
+ */
+export async function runSuggest(d: WorkerDeps, after: number): Promise<number> {
+  const { items, workTypes, next } = await d.core.tasks(after, SUGGEST_AT_ONCE);
+  for (const t of items) {
+    const a = await chooseWorkType(d.provider, t, workTypes, d.timeoutMs, d.f);
+    if (!a.ok && a.error !== 'bad_response' && a.error !== 'bad_request') throw new Error(`подсказки: ИИ-сервис не ответил (${a.error})`);
+    const chosen = a.result?.workTypeId;
+    const made = chosen ? await d.core.suggest(t.taskId, chosen) : false;
+    d.log.warn(`заявка ${t.taskId}: ${a.ok ? (made ? 'подсказка создана' : 'подсказать нечего') : a.error} ${a.latencyMs ?? '-'} мс`);
+  }
+  return next;
+}
+
+/** Подсказки не срочные: отдельный цикл по одной заявке, жителей не задерживает. Галочка выключена — ядро отдаёт пусто. */
+export function suggestForever(d: WorkerDeps, stop: AbortSignal): Promise<void> {
+  let after = 0;
+  return loop(d.log, stop, async () => {
+    const next = await runSuggest(d, after);
+    if (next === after) await new Promise((r) => setTimeout(r, SUGGEST_EVERY_MS));
+    after = next;
+  });
+}
 
 async function loop(log: Log, stop: AbortSignal, step: () => Promise<void>): Promise<void> {
   let pause = 1000;

@@ -43,6 +43,21 @@ export interface HouseResult {
   }[];
 }
 
+/** Заявка без вида работ, слова обезличены (договор 0.55.0, ai/tasks). */
+export interface AiTask {
+  taskId: string;
+  text: string;
+}
+export interface WorkTypeChoice {
+  id: string;
+  title: string;
+}
+export interface AiTaskList {
+  items: AiTask[];
+  workTypes: WorkTypeChoice[];
+  next: number;
+}
+
 export interface AiAnswer<T = Understanding> {
   ok: boolean;
   result?: T;

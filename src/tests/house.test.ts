@@ -14,6 +14,8 @@ const topic = { ref: 'new1', problem: 'no_water', summary: ' Нет  воды ',
 const good = { messages: [{ n: 1, kind: 'complaint', topic: 'new1' }, { n: 2, kind: 'complaint', topic: 'new1' }], topics: [topic] };
 const parse = (v: unknown) => parseHouseResult(typeof v === 'string' ? v : JSON.stringify(v), batch);
 
+const noTasks = { tasks: async () => ({ items: [], workTypes: [], next: 0 }), suggest: async () => false };
+
 describe('ответ по домовому чату', () => {
   it('верный ответ, в том числе с текстом вокруг; лишние поля отбрасываются', () => {
     expect(parse(`\`\`\`json\n${JSON.stringify({ ...good, note: 'x' })}\n\`\`\``)).toEqual({ ...good, topics: [{ ...topic, summary: 'Нет воды', confidence: 0.91 }] });
@@ -46,7 +48,7 @@ describe('цикл домовых чатов', () => {
   const stop = new AbortController();
   let taken = 0;
   const core = {
-    take: async () => [], answer: async () => true,
+    ...noTasks, take: async () => [], answer: async () => true,
     takeHouse: async () => (taken++ === 0 ? [batch] : (stop.abort(), [])),
     answerHouse: async (id: string, a: AiAnswer<HouseResult>) => (sent.push({ id, a }), true),
   };

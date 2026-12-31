@@ -1,12 +1,15 @@
 // Запросы к ядру по договору (раздел ai/requests). Ключ помощника — только из окружения.
 import { requestJson, type Fetch } from './http.ts';
-import type { AiAnswer, AiRequest, HouseBatch, HouseResult } from './types.ts';
+import type { AiAnswer, AiRequest, AiTaskList, HouseBatch, HouseResult } from './types.ts';
 
 export interface CoreClient {
   take(waitSec: number, limit: number): Promise<AiRequest[]>;
   answer(id: string, a: AiAnswer): Promise<boolean>;
   takeHouse(waitSec: number): Promise<HouseBatch[]>;
   answerHouse(id: string, a: AiAnswer<HouseResult>): Promise<boolean>;
+  tasks(after: number, limit: number): Promise<AiTaskList>;
+  /** false — такая подсказка уже была или вид работ уже указал человек. */
+  suggest(taskId: string, workTypeId: string): Promise<boolean>;
 }
 
 export function coreClient(baseUrl: string, key: string, f: Fetch = fetch): CoreClient {
@@ -30,6 +33,11 @@ export function coreClient(baseUrl: string, key: string, f: Fetch = fetch): Core
     async answerHouse(id, a) {
       const body = (await call('ядро: ответ', `/ai/house-batches/${encodeURIComponent(id)}/answer`, { method: 'POST', body: JSON.stringify(a) })) as { accepted: boolean };
       return body.accepted;
+    },
+    tasks: async (after, limit) => (await call('ядро: заявки', `/ai/tasks?after=${after}&limit=${limit}`, { method: 'GET' })) as AiTaskList,
+    async suggest(taskId, workTypeId) {
+      const body = { taskId, workTypeId, kind: 'work_type', reason: 'По словам заявки' };
+      return ((await call('ядро: подсказка', '/ai/suggestions', { method: 'POST', body: JSON.stringify(body) })) as { created: boolean }).created;
     },
   };
 }
