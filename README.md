@@ -34,6 +34,7 @@
 
 Подсказки вида работ: `node --experimental-strip-types eval/suggest.ts ../server [виды.tsv]` — нужны `AI_URL`, `AI_KEY`, `AI_MODEL`. Без ядра и заявок;
 в `eval/work-types.tsv` названия примерные, для точного замера передайте настоящие (коды те же).
+На `phrases.tsv` описание уже правили, поэтому честный замер — контрольный: `… eval/suggest.ts ../server eval/work-types.tsv eval/phrases-control.tsv`.
 
 Домовые чаты (`eval/house-chats.json`, выдуманные переписки) — нужна папка ядра `../server`:
 1. `node --experimental-strip-types eval/house.ts prepare ../server` — пачки, обезличенные кодом ядра;
